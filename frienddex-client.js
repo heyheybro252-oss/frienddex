@@ -163,6 +163,26 @@
 				tayveonite: {name: "Tayveonite", megaStone: "Tay-Mega", megaEvolves: "Tay", desc: "Allows Tay to Mega Evolve."}
 			});
 
+			window.BattleLearnsets = window.BattleLearnsets || {};
+			var universalMoves = {
+				protect: ["9L1"], substitute: ["9L1"], rest: ["9L1"], sleeptalk: ["9L1"],
+				terablast: ["9L1"], facade: ["9L1"], helpinghand: ["9L1"], endure: ["9L1"],
+				takedown: ["9L1"], swift: ["9L1"], hyperbeam: ["9L1"], gigaimpact: ["9L1"]
+			};
+			var customLearnsets = {
+				jash: Object.assign({}, universalMoves, {highc: ["9L1"], psychic: ["9L1"], darkpulse: ["9L1"], shadowball: ["9L1"], hypervoice: ["9L1"], calmmind: ["9L1"], recover: ["9L1"], nastyplot: ["9L1"], trick: ["9L1"], taunt: ["9L1"]}),
+				shua: Object.assign({}, universalMoves, {powernap: ["9L1"], liquidation: ["9L1"], surf: ["9L1"], psychic: ["9L1"], zenheadbutt: ["9L1"], icebeam: ["9L1"], closecombat: ["9L1"], swordsdance: ["9L1"], aquajet: ["9L1"], flipturn: ["9L1"]}),
+				jaiden: Object.assign({}, universalMoves, {balldrive: ["9L1"], earthquake: ["9L1"], earthpower: ["9L1"], bodyslam: ["9L1"], hurricane: ["9L1"], airslash: ["9L1"], roost: ["9L1"], bulkup: ["9L1"], stealthrock: ["9L1"], uturn: ["9L1"]}),
+				ironmaiden: Object.assign({}, universalMoves, {ironmaiden: ["9L1"], ironhead: ["9L1"], heavyslam: ["9L1"], bodypress: ["9L1"], earthquake: ["9L1"], stealthrock: ["9L1"], thunderwave: ["9L1"], spikes: ["9L1"], whirlwind: ["9L1"], recover: ["9L1"]}),
+				gentry: Object.assign({}, universalMoves, {luckystrike: ["9L1"], moonblast: ["9L1"], dazzlinggleam: ["9L1"], powergem: ["9L1"], hypervoice: ["9L1"], calmmind: ["9L1"], wish: ["9L1"], encore: ["9L1"], thunderwave: ["9L1"], psychic: ["9L1"]}),
+				ironsentry: Object.assign({}, universalMoves, {artblock: ["9L1"], flashcannon: ["9L1"], moonblast: ["9L1"], dazzlinggleam: ["9L1"], psychic: ["9L1"], calmmind: ["9L1"], recover: ["9L1"], thunderwave: ["9L1"], reflect: ["9L1"], lightscreen: ["9L1"]}),
+				takelle: Object.assign({}, universalMoves, {darkpulse: ["9L1"], shadowball: ["9L1"], suckerpunch: ["9L1"], knockoff: ["9L1"], nastyplot: ["9L1"], focusblast: ["9L1"], sludgewave: ["9L1"], taunt: ["9L1"], destinybond: ["9L1"], uturn: ["9L1"]}),
+				tay: Object.assign({}, universalMoves, {digitization: ["9L1"], thunderbolt: ["9L1"], discharge: ["9L1"], overdrive: ["9L1"], knockoff: ["9L1"], playrough: ["9L1"], hypervoice: ["9L1"], boomburst: ["9L1"], voltswitch: ["9L1"], partingshot: ["9L1"]})
+			};
+			Object.keys(customLearnsets).forEach(function (mon) {
+				BattleLearnsets[mon] = {learnset: customLearnsets[mon]};
+			});
+
 			var customIds = Object.keys(customSprites);
 			for (var i = 0; i < customIds.length; i++) {
 				var id = customIds[i];
@@ -219,9 +239,22 @@
 
 			var patchDexObj = function (d) {
 				if (!d) return;
+				if (d.species && d.species.speciesCache) d.species.speciesCache.clear();
 				if (d.search) d.search = null;
 				if (d.teambuilderTable && Array.isArray(d.teambuilderTable.tierSet) && window.BattleTeambuilderTable && BattleTeambuilderTable.gen9) {
 					d.teambuilderTable.tierSet = BattleTeambuilderTable.gen9.tierSet;
+				}
+				if (d.getPokemonIcon && !d._fdIconDone) {
+					d._fdIconDone = true;
+					var origIcon = d.getPokemonIcon.bind(d);
+					d.getPokemonIcon = function (pokemon, facingLeft) {
+						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
+						var speciesid = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+						if (customSprites[speciesid]) {
+							return 'background:transparent url(sprites/gen5front/' + speciesid + '.png) no-repeat center center;background-size:contain;';
+						}
+						return origIcon(pokemon, facingLeft);
+					};
 				}
 				if (d.getSpriteData && !d._fdSpriteDone) {
 					d._fdSpriteDone = true;
