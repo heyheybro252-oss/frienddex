@@ -237,7 +237,7 @@
 				}
 			}
 
-									var patchDexObj = function (d) {
+			var patchDexObj = function (d) {
 				if (!d) return;
 				if (d.species) {
 					if (d.species.speciesCache) d.species.speciesCache.clear();
