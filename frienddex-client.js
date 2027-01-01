@@ -163,8 +163,6 @@
 				tayveonite: {name: "Tayveonite", megaStone: "Tay-Mega", megaEvolves: "Tay", desc: "Allows Tay to Mega Evolve."}
 			});
 
-			if (window.Dex && Dex.search) Dex.search = null;
-			if (window.BattleSearch) BattleSearch.index = null;
 			var customIds = Object.keys(customSprites);
 			for (var i = 0; i < customIds.length; i++) {
 				var id = customIds[i];
@@ -174,7 +172,29 @@
 					if (window.BattleSearchIndex && BattleSearchIndex.indexOf(id) === -1) {
 						BattleSearchIndex.push(id);
 						if (window.BattleSearchIndexType) BattleSearchIndexType.push('pokemon');
+						if (window.BattleSearchIndexOffset) {
+							var off = '';
+							for (var c = 0; c < id.length; c++) off += '0';
+							BattleSearchIndexOffset.push(off);
+						}
 					}
+				}
+			}
+
+			if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
+				var combined = [];
+				for (var j = 0; j < BattleSearchIndex.length; j++) {
+					combined.push({
+						id: BattleSearchIndex[j],
+						type: BattleSearchIndexType ? BattleSearchIndexType[j] : 'pokemon',
+						offset: BattleSearchIndexOffset[j] || ''
+					});
+				}
+				combined.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
+				for (var k = 0; k < combined.length; k++) {
+					BattleSearchIndex[k] = combined[k].id;
+					if (BattleSearchIndexType) BattleSearchIndexType[k] = combined[k].type;
+					BattleSearchIndexOffset[k] = combined[k].offset;
 				}
 			}
 
@@ -197,27 +217,13 @@
 				}
 			}
 
-			if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
-				var combined = [];
-				for (var j = 0; j < BattleSearchIndex.length; j++) {
-					combined.push({
-						id: BattleSearchIndex[j],
-						type: BattleSearchIndexType ? BattleSearchIndexType[j] : 'pokemon',
-						offset: BattleSearchIndexOffset[j] || ''
-					});
+			var patchDexObj = function (d) {
+				if (!d) return;
+				if (d.search) d.search = null;
+				if (d.teambuilderTable && Array.isArray(d.teambuilderTable.tierSet) && window.BattleTeambuilderTable && BattleTeambuilderTable.gen9) {
+					d.teambuilderTable.tierSet = BattleTeambuilderTable.gen9.tierSet;
 				}
-				combined.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
-				for (var k = 0; k < combined.length; k++) {
-					BattleSearchIndex[k] = combined[k].id;
-					if (BattleSearchIndexType) BattleSearchIndexType[k] = combined[k].type;
-					BattleSearchIndexOffset[k] = combined[k].offset;
-				}
-			}
-
-			if (window.Dex && Dex.getSpriteData && !Dex._frienddexPatched) {
-				Dex._frienddexPatched = true;
-				var patchDexObj = function (d) {
-					if (!d || !d.getSpriteData || d._fdSpriteDone) return;
+				if (d.getSpriteData && !d._fdSpriteDone) {
 					d._fdSpriteDone = true;
 					var orig = d.getSpriteData.bind(d);
 					d.getSpriteData = function (pokemon, isFront, options) {
@@ -230,12 +236,25 @@
 						}
 						return res;
 					};
-				};
+				}
+			};
+
+			if (window.Dex) {
 				patchDexObj(Dex);
 				if (Dex.dexes) {
 					Object.keys(Dex.dexes).forEach(function (k) { patchDexObj(Dex.dexes[k]); });
 				}
+				if (Dex.forFormat && !Dex._fdForFormatPatched) {
+					Dex._fdForFormatPatched = true;
+					var origForFormat = Dex.forFormat.bind(Dex);
+					Dex.forFormat = function (format) {
+						var modDex = origForFormat(format);
+						patchDexObj(modDex);
+						return modDex;
+					};
+				}
 			}
+			if (window.BattleSearch) BattleSearch.index = null;
 		}
 	}, 100);
 })();
