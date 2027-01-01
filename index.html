@@ -2,24 +2,21 @@
 window.exports = window.exports || {};
 (function () {
 	var base = 'https://' + 'play.pokemonshowdown' + '.com/';
-	[
-		'js/lib/jquery-2.1.4.min.js',
-		'js/server/chat-formatter.js',
-		'data/graphics.js',
-		'data/text/en.js',
-		'data/commands.js',
-		'data/pokedex.js',
-		'data/moves.js',
-		'data/items.js',
-		'data/abilities.js',
-		'data/search-index.js',
-		'data/teambuilder-tables.js',
+	var files = [
+		base + 'js/server/chat-formatter.js',
+		base + 'data/graphics.js',
+		base + 'data/text/en.js',
+		base + 'data/commands.js',
+		base + 'data/pokedex.js',
+		base + 'data/moves.js',
+		base + 'data/items.js',
+		base + 'data/abilities.js',
+		base + 'data/search-index.js',
+		base + 'data/teambuilder-tables.js',
 		'frienddex-client.js'
-	].forEach(function (src) {
-		var s = document.createElement('script');
-		s.src = (src === 'frienddex-client.js') ? src : (base + src);
-		s.async = false;
-		document.head.appendChild(s);
-	});
+	];
+	for (var i = 0; i < files.length; i++) {
+		document.write('<script src="' + files[i] + '"><\/script>');
+	}
 })();
 </script>
