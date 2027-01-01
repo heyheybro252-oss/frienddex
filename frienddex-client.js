@@ -199,6 +199,17 @@
 			}
 		}
 	}
+	if (window.BattleTeambuilderTable && BattleTeambuilderTable.gen9 && BattleTeambuilderTable.gen9.tierSet) {
+		var ts = BattleTeambuilderTable.gen9.tierSet;
+		var filtered = ts.filter(function (entry) {
+			return entry[0] !== 'Frienddex' && customIds.indexOf(entry[1]) === -1;
+		});
+		var additions = [['Frienddex', '']];
+		for (var m = 0; m < customIds.length; m++) {
+			if (BattlePokedex[customIds[m]]) additions.push(['Frienddex', customIds[m]]);
+		}
+		BattleTeambuilderTable.gen9.tierSet = additions.concat(filtered);
+	}
 	if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
 		var combined = [];
 		for (var j = 0; j < BattleSearchIndex.length; j++) {
