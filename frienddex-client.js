@@ -182,6 +182,8 @@
 				tayveonite: {name: "Tayveonite", megaStone: "Tay-Mega", megaEvolves: "Tay", desc: "Allows Tay to Mega Evolve."}
 			});
 		}
+	if (window.Dex && Dex.search) Dex.search = null;
+	if (window.BattleSearch) BattleSearch.index = null;
 	var customIds = [
 		'jash', 'jashcursed', 'shua', 'jaiden', 'jaidenmega', 'ironmaiden',
 		'gentry', 'gentrymega', 'ironsentry', 'takelle', 'takellemega', 'tay', 'taymega'
@@ -189,7 +191,7 @@
 	for (var i = 0; i < customIds.length; i++) {
 		var id = customIds[i];
 		if (window.BattlePokedex && BattlePokedex[id]) {
-			BattlePokedex[id].tier = 'OU';
+			BattlePokedex[id].tier = 'Frienddex';
 			BattlePokedex[id].isNonstandard = null;
 			if (window.BattleSearchIndex && BattleSearchIndex.indexOf(id) === -1) {
 				BattleSearchIndex.push(id);
@@ -212,6 +214,19 @@
 			if (BattleSearchIndexType) BattleSearchIndexType[k] = combined[k].type;
 			BattleSearchIndexOffset[k] = combined[k].offset;
 		}
+	}
+	if (window.Dex && Dex.getSpriteData && !Dex._frienddexPatched) {
+		Dex._frienddexPatched = true;
+		var origGetSpriteData = Dex.getSpriteData.bind(Dex);
+		Dex.getSpriteData = function (pokemon, isBack, options) {
+			var res = origGetSpriteData(pokemon, isBack, options);
+			var speciesid = toID(typeof pokemon === 'string' ? pokemon : (pokemon.speciesid || pokemon.name));
+			if (customIds.indexOf(speciesid) !== -1) {
+				var folder = isBack ? 'sprites/gen5back/' : 'sprites/gen5front/';
+				res.url = folder + speciesid + '.png';
+			}
+			return res;
+		};
 	}
 
 	}, 100);
