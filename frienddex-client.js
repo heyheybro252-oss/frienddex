@@ -237,33 +237,37 @@
 				}
 			}
 
-						var patchDexObj = function (d) {
+									var patchDexObj = function (d) {
 				if (!d) return;
 				if (d.species) {
 					if (d.species.speciesCache) d.species.speciesCache.clear();
 					d.species.allCache = null;
 				}
+				if (d.data && window.BattleLearnsets) {
+					d.data.Learnsets = Object.assign(d.data.Learnsets || {}, BattleLearnsets);
+				}
 				if (d.search) d.search = null;
 				if (d.teambuilderTable && Array.isArray(d.teambuilderTable.tierSet) && window.BattleTeambuilderTable && BattleTeambuilderTable.gen9) {
 					d.teambuilderTable.tierSet = BattleTeambuilderTable.gen9.tierSet;
 				}
-				if (d.getPokemonIcon && !d._fdIconDone) {
-					d._fdIconDone = true;
-					var origIcon = d.getPokemonIcon.bind(d);
-					d.getPokemonIcon = function (pokemon, facingLeft) {
+			};
+
+			if (window.Dex) {
+				var proto = Object.getPrototypeOf(Dex);
+				if (proto && !proto._fdProtoPatched) {
+					proto._fdProtoPatched = true;
+					var origIcon = proto.getPokemonIcon;
+					proto.getPokemonIcon = function (pokemon, facingLeft) {
 						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
 						var speciesid = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 						if (customSprites[speciesid]) {
-							return 'background:transparent url(sprites/gen5front/' + speciesid + '.png) no-repeat center center;background-size:contain;';
+							return 'background:transparent url(sprites/gen5front/' + speciesid + '.png) no-repeat center center;background-size:30px 30px;';
 						}
-						return origIcon(pokemon, facingLeft);
+						return origIcon.call(this, pokemon, facingLeft);
 					};
-				}
-				if (d.getSpriteData && !d._fdSpriteDone) {
-					d._fdSpriteDone = true;
-					var orig = d.getSpriteData.bind(d);
-					d.getSpriteData = function (pokemon, isFront, options) {
-						var res = orig(pokemon, isFront, options);
+					var origSprite = proto.getSpriteData;
+					proto.getSpriteData = function (pokemon, isFront, options) {
+						var res = origSprite.call(this, pokemon, isFront, options);
 						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
 						var speciesid = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 						if (customSprites[speciesid]) {
@@ -273,9 +277,6 @@
 						return res;
 					};
 				}
-			};
-
-			if (window.Dex) {
 				patchDexObj(Dex);
 				if (Dex.dexes) {
 					Object.keys(Dex.dexes).forEach(function (k) { patchDexObj(Dex.dexes[k]); });
