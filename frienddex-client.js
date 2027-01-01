@@ -237,9 +237,12 @@
 				}
 			}
 
-			var patchDexObj = function (d) {
+						var patchDexObj = function (d) {
 				if (!d) return;
-				if (d.species && d.species.speciesCache) d.species.speciesCache.clear();
+				if (d.species) {
+					if (d.species.speciesCache) d.species.speciesCache.clear();
+					d.species.allCache = null;
+				}
 				if (d.search) d.search = null;
 				if (d.teambuilderTable && Array.isArray(d.teambuilderTable.tierSet) && window.BattleTeambuilderTable && BattleTeambuilderTable.gen9) {
 					d.teambuilderTable.tierSet = BattleTeambuilderTable.gen9.tierSet;
