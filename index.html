@@ -173,5 +173,18 @@
 	<script src="js/lib/color-thief.min.js"></script>
 
 	<script src="js/client-endload.js?"></script>
+<script>
+(function () {
+	var patchLogin = setInterval(function () {
+		if (typeof app !== 'undefined' && app.user && app.user.rename) {
+			clearInterval(patchLogin);
+			app.user.rename = function (name) {
+				app.send('/trn ' + name + ',0,');
+			};
+		}
+	}, 100);
+})();
+</script>
+
 
 </body></html>
