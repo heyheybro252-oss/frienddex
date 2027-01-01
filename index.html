@@ -84,7 +84,7 @@
 			scriptEl.src = src.replace(/.*\/(data|js)\//g, 'https://play.pokemonshowdown.com/$1/');
 			document.head.appendChild(scriptEl);
 		}
-		Config.testclient = true;
+		Config.testclient = false;
 		(function() {
 			if (location.search !== '') {
 				var m = /\?~~(([^:\/]*)(:[0-9]*)?)/.exec(location.search);
@@ -95,8 +95,8 @@
 							port: (m[3] && parseInt(m[3].substr(1))) || 8000,
 							httpport: (m[3] && parseInt(m[3].substr(1))) || 8000,
 							altport: (m[3] && parseInt(m[3].substr(1))) || 8000,
-							protocol: 'ws',
-							https: false
+							protocol: 'wss',
+							https: true
 						};
 						Config.server = Config.defaultserver;
 
