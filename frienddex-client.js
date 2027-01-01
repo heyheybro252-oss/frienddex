@@ -199,16 +199,23 @@
 			}
 		}
 	}
-	if (window.BattleTeambuilderTable && BattleTeambuilderTable.gen9 && BattleTeambuilderTable.gen9.tierSet) {
-		var ts = BattleTeambuilderTable.gen9.tierSet;
-		var filtered = ts.filter(function (entry) {
-			return entry[0] !== 'Frienddex' && customIds.indexOf(entry[1]) === -1;
-		});
+	if (window.BattleTeambuilderTable) {
 		var additions = [['Frienddex', '']];
 		for (var m = 0; m < customIds.length; m++) {
-			if (BattlePokedex[customIds[m]]) additions.push(['Frienddex', customIds[m]]);
+			if (window.BattlePokedex && BattlePokedex[customIds[m]]) {
+				additions.push(['Frienddex', customIds[m]]);
+			}
 		}
-		BattleTeambuilderTable.gen9.tierSet = additions.concat(filtered);
+		var tbKeys = Object.keys(BattleTeambuilderTable);
+		for (var t = 0; t < tbKeys.length; t++) {
+			var tbl = BattleTeambuilderTable[tbKeys[t]];
+			if (tbl && Array.isArray(tbl.tierSet)) {
+				var filtered = tbl.tierSet.filter(function (entry) {
+					return entry[0] !== 'Frienddex' && customIds.indexOf(entry[1]) === -1;
+				});
+				tbl.tierSet = additions.concat(filtered);
+			}
+		}
 	}
 	if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
 		var combined = [];
@@ -226,12 +233,14 @@
 			BattleSearchIndexOffset[k] = combined[k].offset;
 		}
 	}
-	if (window.Dex && Dex.getSpriteData && !Dex._frienddexPatched) {
-		Dex._frienddexPatched = true;
-		var origGetSpriteData = Dex.getSpriteData.bind(Dex);
-		Dex.getSpriteData = function (pokemon, isBack, options) {
-			var res = origGetSpriteData(pokemon, isBack, options);
-			var speciesid = toID(typeof pokemon === 'string' ? pokemon : (pokemon.speciesid || pokemon.name));
+	var dexTarget = window.Dex ? (Object.getPrototypeOf(Dex) || Dex) : null;
+	if (dexTarget && dexTarget.getSpriteData && !dexTarget._frienddexPatched) {
+		dexTarget._frienddexPatched = true;
+		var origGetSpriteData = dexTarget.getSpriteData;
+		dexTarget.getSpriteData = function (pokemon, isBack, options) {
+			var res = origGetSpriteData.call(this, pokemon, isBack, options);
+			var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
+			var speciesid = toID(raw);
 			if (customIds.indexOf(speciesid) !== -1) {
 				var folder = isBack ? 'sprites/gen5back/' : 'sprites/gen5front/';
 				res.url = folder + speciesid + '.png';
