@@ -10,28 +10,10 @@
 			typeof BattlePokedex !== 'undefined' &&
 			typeof BattleMovedex !== 'undefined' &&
 			typeof BattleAbilities !== 'undefined' &&
-			typeof BattleItems !== 'undefined'
+			typeof BattleItems !== 'undefined' &&
+			typeof BattleTeambuilderTable !== 'undefined'
 		) {
 			clearInterval(timer);
-
-			if (typeof Dex !== 'undefined' && Dex.getSpriteData) {
-				var origGetSpriteData = Dex.getSpriteData.bind(Dex);
-				Dex.getSpriteData = function (pokemon, isFront, options) {
-					var id = toID(pokemon && pokemon.species ? pokemon.species : pokemon);
-					if (customSprites[id]) {
-						return {
-							url: './sprites/' + (isFront ? 'gen5front' : 'gen5back') + '/' + id + '.png',
-							w: 96,
-							h: 96,
-							y: 0,
-							shiny: false,
-							gen: 5,
-							pixelated: true
-						};
-					}
-					return origGetSpriteData(pokemon, isFront, options);
-				};
-			}
 
 			Object.assign(BattlePokedex, {
 				jash: {
@@ -123,7 +105,6 @@
 					eggGroups: ["Human-Like"], requiredItem: "Tayveonite"
 				}
 			});
-
 			Object.assign(BattleMovedex, {
 				highc: {
 					num: 9001, name: "High C", type: "Normal", category: "Special", basePower: 100,
@@ -181,74 +162,80 @@
 				takellite: {name: "Takellite", megaStone: "Takelle-Mega", megaEvolves: "Takelle", desc: "Allows Takelle to Mega Evolve."},
 				tayveonite: {name: "Tayveonite", megaStone: "Tay-Mega", megaEvolves: "Tay", desc: "Allows Tay to Mega Evolve."}
 			});
-		}
-	if (window.Dex && Dex.search) Dex.search = null;
-	if (window.BattleSearch) BattleSearch.index = null;
-	var customIds = [
-		'jash', 'jashcursed', 'shua', 'jaiden', 'jaidenmega', 'ironmaiden',
-		'gentry', 'gentrymega', 'ironsentry', 'takelle', 'takellemega', 'tay', 'taymega'
-	];
-	for (var i = 0; i < customIds.length; i++) {
-		var id = customIds[i];
-		if (window.BattlePokedex && BattlePokedex[id]) {
-			BattlePokedex[id].tier = 'Frienddex';
-			BattlePokedex[id].isNonstandard = null;
-			if (window.BattleSearchIndex && BattleSearchIndex.indexOf(id) === -1) {
-				BattleSearchIndex.push(id);
-				if (window.BattleSearchIndexType) BattleSearchIndexType.push('pokemon');
-			}
-		}
-	}
-	if (window.BattleTeambuilderTable) {
-		var additions = [['Frienddex', '']];
-		for (var m = 0; m < customIds.length; m++) {
-			if (window.BattlePokedex && BattlePokedex[customIds[m]]) {
-				additions.push(['Frienddex', customIds[m]]);
-			}
-		}
-		var tbKeys = Object.keys(BattleTeambuilderTable);
-		for (var t = 0; t < tbKeys.length; t++) {
-			var tbl = BattleTeambuilderTable[tbKeys[t]];
-			if (tbl && Array.isArray(tbl.tierSet)) {
-				var filtered = tbl.tierSet.filter(function (entry) {
-					return entry[0] !== 'Frienddex' && customIds.indexOf(entry[1]) === -1;
-				});
-				tbl.tierSet = additions.concat(filtered);
-			}
-		}
-	}
-	if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
-		var combined = [];
-		for (var j = 0; j < BattleSearchIndex.length; j++) {
-			combined.push({
-				id: BattleSearchIndex[j],
-				type: BattleSearchIndexType ? BattleSearchIndexType[j] : 'pokemon',
-				offset: BattleSearchIndexOffset[j] || ''
-			});
-		}
-		combined.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
-		for (var k = 0; k < combined.length; k++) {
-			BattleSearchIndex[k] = combined[k].id;
-			if (BattleSearchIndexType) BattleSearchIndexType[k] = combined[k].type;
-			BattleSearchIndexOffset[k] = combined[k].offset;
-		}
-	}
-	var dexTarget = window.Dex ? (Object.getPrototypeOf(Dex) || Dex) : null;
-	if (dexTarget && dexTarget.getSpriteData && !dexTarget._frienddexPatched) {
-		dexTarget._frienddexPatched = true;
-		var origGetSpriteData = dexTarget.getSpriteData;
-		dexTarget.getSpriteData = function (pokemon, isBack, options) {
-			var res = origGetSpriteData.call(this, pokemon, isBack, options);
-			var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
-			var speciesid = toID(raw);
-			if (customIds.indexOf(speciesid) !== -1) {
-				var folder = isBack ? 'sprites/gen5back/' : 'sprites/gen5front/';
-				res.url = folder + speciesid + '.png';
-			}
-			return res;
-		};
-	}
 
+			if (window.Dex && Dex.search) Dex.search = null;
+			if (window.BattleSearch) BattleSearch.index = null;
+			var customIds = Object.keys(customSprites);
+			for (var i = 0; i < customIds.length; i++) {
+				var id = customIds[i];
+				if (window.BattlePokedex && BattlePokedex[id]) {
+					BattlePokedex[id].tier = 'Frienddex';
+					BattlePokedex[id].isNonstandard = null;
+					if (window.BattleSearchIndex && BattleSearchIndex.indexOf(id) === -1) {
+						BattleSearchIndex.push(id);
+						if (window.BattleSearchIndexType) BattleSearchIndexType.push('pokemon');
+					}
+				}
+			}
+
+			if (window.BattleTeambuilderTable) {
+				var additions = [['Frienddex', '']];
+				for (var m = 0; m < customIds.length; m++) {
+					if (window.BattlePokedex && BattlePokedex[customIds[m]]) {
+						additions.push(['Frienddex', customIds[m]]);
+					}
+				}
+				var tbKeys = Object.keys(BattleTeambuilderTable);
+				for (var t = 0; t < tbKeys.length; t++) {
+					var tbl = BattleTeambuilderTable[tbKeys[t]];
+					if (tbl && Array.isArray(tbl.tierSet)) {
+						var filtered = tbl.tierSet.filter(function (entry) {
+							return entry[0] !== 'Frienddex' && customIds.indexOf(entry[1]) === -1;
+						});
+						tbl.tierSet = additions.concat(filtered);
+					}
+				}
+			}
+
+			if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
+				var combined = [];
+				for (var j = 0; j < BattleSearchIndex.length; j++) {
+					combined.push({
+						id: BattleSearchIndex[j],
+						type: BattleSearchIndexType ? BattleSearchIndexType[j] : 'pokemon',
+						offset: BattleSearchIndexOffset[j] || ''
+					});
+				}
+				combined.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
+				for (var k = 0; k < combined.length; k++) {
+					BattleSearchIndex[k] = combined[k].id;
+					if (BattleSearchIndexType) BattleSearchIndexType[k] = combined[k].type;
+					BattleSearchIndexOffset[k] = combined[k].offset;
+				}
+			}
+
+			if (window.Dex && Dex.getSpriteData && !Dex._frienddexPatched) {
+				Dex._frienddexPatched = true;
+				var patchDexObj = function (d) {
+					if (!d || !d.getSpriteData || d._fdSpriteDone) return;
+					d._fdSpriteDone = true;
+					var orig = d.getSpriteData.bind(d);
+					d.getSpriteData = function (pokemon, isFront, options) {
+						var res = orig(pokemon, isFront, options);
+						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
+						var speciesid = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+						if (customSprites[speciesid]) {
+							var folder = (isFront === false) ? 'sprites/gen5back/' : 'sprites/gen5front/';
+							res.url = folder + speciesid + '.png';
+						}
+						return res;
+					};
+				};
+				patchDexObj(Dex);
+				if (Dex.dexes) {
+					Object.keys(Dex.dexes).forEach(function (k) { patchDexObj(Dex.dexes[k]); });
+				}
+			}
+		}
 	}, 100);
 })();
-
