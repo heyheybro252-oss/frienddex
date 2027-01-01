@@ -173,6 +173,7 @@
 	<script src="js/lib/color-thief.min.js"></script>
 
 	<script src="js/client-endload.js?"></script>
+
 <script>
 Config.testclient = false;
 document.addEventListener('click', function (e) {
@@ -182,10 +183,10 @@ document.addEventListener('click', function (e) {
 	e.stopImmediatePropagation();
 	var name = window.prompt('Enter your username:');
 	if (name && name.trim()) {
-		app.send('/trn ' + name.trim() + ',0,');
+		PS.send('/trn ' + name.trim() + ',0,');
+
 	}
 }, true);
 </script>
-
 
 </body></html>
