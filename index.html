@@ -174,25 +174,16 @@
 
 	<script src="js/client-endload.js?"></script>
 <script>
-(function () {
-	var patchLogin = setInterval(function () {
-		if (typeof app !== 'undefined' && typeof LoginPopup !== 'undefined') {
-			clearInterval(patchLogin);
-			LoginPopup.prototype.initialize = function (data) {
-				var buf = '<form><p><label class="label">Username: <input class="textbox autofocus" type="text" name="username" /></label></p>';
-				buf += '<p class="buttonbar"><button type="submit" class="button"><strong>Choose name</strong></button> <button type="button" name="close" class="button">Cancel</button></p></form>';
-				this.$el.html(buf);
-			};
-			LoginPopup.prototype.submit = function (data) {
-				var name = (data.username || '').trim();
-				if (name) {
-					app.send('/trn ' + name + ',0,');
-					app.closePopup();
-				}
-			};
-		}
-	}, 100);
-})();
+document.addEventListener('click', function (e) {
+	var btn = e.target.closest('button[name="login"]');
+	if (!btn) return;
+	e.preventDefault();
+	e.stopImmediatePropagation();
+	var name = window.prompt('Enter your username:');
+	if (name && name.trim()) {
+		app.send('/trn ' + name.trim() + ',0,');
+	}
+}, true);
 </script>
 
 
