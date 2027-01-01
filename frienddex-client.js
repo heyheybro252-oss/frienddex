@@ -182,5 +182,38 @@
 				tayveonite: {name: "Tayveonite", megaStone: "Tay-Mega", megaEvolves: "Tay", desc: "Allows Tay to Mega Evolve."}
 			});
 		}
+	var customIds = [
+		'jash', 'jashcursed', 'shua', 'jaiden', 'jaidenmega', 'ironmaiden',
+		'gentry', 'gentrymega', 'ironsentry', 'takelle', 'takellemega', 'tay', 'taymega'
+	];
+	for (var i = 0; i < customIds.length; i++) {
+		var id = customIds[i];
+		if (window.BattlePokedex && BattlePokedex[id]) {
+			BattlePokedex[id].tier = 'OU';
+			BattlePokedex[id].isNonstandard = null;
+			if (window.BattleSearchIndex && BattleSearchIndex.indexOf(id) === -1) {
+				BattleSearchIndex.push(id);
+				if (window.BattleSearchIndexType) BattleSearchIndexType.push('pokemon');
+			}
+		}
+	}
+	if (window.BattleSearchIndex && window.BattleSearchIndexOffset) {
+		var combined = [];
+		for (var j = 0; j < BattleSearchIndex.length; j++) {
+			combined.push({
+				id: BattleSearchIndex[j],
+				type: BattleSearchIndexType ? BattleSearchIndexType[j] : 'pokemon',
+				offset: BattleSearchIndexOffset[j] || ''
+			});
+		}
+		combined.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
+		for (var k = 0; k < combined.length; k++) {
+			BattleSearchIndex[k] = combined[k].id;
+			if (BattleSearchIndexType) BattleSearchIndexType[k] = combined[k].type;
+			BattleSearchIndexOffset[k] = combined[k].offset;
+		}
+	}
+
 	}, 100);
 })();
+
