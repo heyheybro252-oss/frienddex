@@ -176,10 +176,19 @@
 <script>
 (function () {
 	var patchLogin = setInterval(function () {
-		if (typeof app !== 'undefined' && app.user && app.user.rename) {
+		if (typeof app !== 'undefined' && typeof LoginPopup !== 'undefined') {
 			clearInterval(patchLogin);
-			app.user.rename = function (name) {
-				app.send('/trn ' + name + ',0,');
+			LoginPopup.prototype.initialize = function (data) {
+				var buf = '<form><p><label class="label">Username: <input class="textbox autofocus" type="text" name="username" /></label></p>';
+				buf += '<p class="buttonbar"><button type="submit" class="button"><strong>Choose name</strong></button> <button type="button" name="close" class="button">Cancel</button></p></form>';
+				this.$el.html(buf);
+			};
+			LoginPopup.prototype.submit = function (data) {
+				var name = (data.username || '').trim();
+				if (name) {
+					app.send('/trn ' + name + ',0,');
+					app.closePopup();
+				}
 			};
 		}
 	}, 100);
