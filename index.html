@@ -177,33 +177,30 @@
 <script>
 Config.testclient = false;
 (function () {
-	var origOpen = XMLHttpRequest.prototype.open;
-	XMLHttpRequest.prototype.open = function (method, url) {
-		if (typeof url === 'string' && url.indexOf('action.php') !== -1) {
-			this._blockedAction = true;
-			return;
-		}
-		return origOpen.apply(this, arguments);
-	};
-	var origSend = XMLHttpRequest.prototype.send;
-	XMLHttpRequest.prototype.send = function () {
-		if (this._blockedAction) return;
-		return origSend.apply(this, arguments);
-	};
-	['mousedown', 'click'].forEach(function (evt) {
-		document.addEventListener(evt, function (e) {
-			var btn = e.target.closest('[name="login"]');
-			if (!btn) return;
-			e.preventDefault();
-			e.stopImmediatePropagation();
-			if (evt === 'click') {
-				var name = window.prompt('Enter your username:');
+	var hook = setInterval(function () {
+		if (typeof PS !== 'undefined' && PS.user) {
+			clearInterval(hook);
+			PS.user.rename = function (name) {
 				if (name && name.trim()) {
 					PS.send('/trn ' + name.trim() + ',0,');
+					if (PS.closePopup) PS.closePopup();
 				}
+			};
+		}
+	}, 100);
+	document.addEventListener('click', function (e) {
+		var el = e.target.closest('button, a');
+		if (!el) return;
+		var txt = (el.textContent || '').trim().toLowerCase();
+		if (txt === 'choose name') {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			var name = window.prompt('Enter your username:');
+			if (name && name.trim() && typeof PS !== 'undefined') {
+				PS.send('/trn ' + name.trim() + ',0,');
 			}
-		}, true);
-	});
+		}
+	}, true);
 })();
 </script>
 
