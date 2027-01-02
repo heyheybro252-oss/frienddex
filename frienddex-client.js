@@ -67,7 +67,7 @@
 	customLearnsets.gentrymega = customLearnsets.gentry;
 	customLearnsets.takellemega = customLearnsets.takelle;
 	customLearnsets.taymega = customLearnsets.tay;
-		function syncAllDexes() {
+	function syncAllDexes() {
 		if (!window.Dex) return;
 		var list = [Dex];
 		if (Dex.dexes) {
@@ -76,19 +76,6 @@
 		for (var i = 0; i < list.length; i++) {
 			var d = list.at(i);
 			if (!d) continue;
-			if (!d.data && d.loadData) d.loadData();
-			if (d.data) {
-
-				if (d.data.Pokedex) Object.assign(d.data.Pokedex, customDex);
-				if (d.data.Movedex) Object.assign(d.data.Movedex, customMoves);
-				if (d.data.Abilities) Object.assign(d.data.Abilities, customAbilities);
-				if (d.data.Items) Object.assign(d.data.Items, customItems);
-				if (d.data.Learnsets) {
-					Object.keys(customLearnsets).forEach(function (k) {
-						Reflect.set(d.data.Learnsets, k, {learnset: Reflect.get(customLearnsets, k)});
-					});
-				}
-			}
 			if (d.species) {
 				if (d.species.speciesCache) d.species.speciesCache.clear();
 				d.species.allCache = null;
@@ -115,23 +102,24 @@
 			Object.assign(BattleItems, customItems);
 			changed = true;
 		}
-		if (window.BattleLearnsets && !BattleLearnsets.jash) {
-			Object.keys(customLearnsets).forEach(function (k) {
-				Reflect.set(BattleLearnsets, k, {learnset: Reflect.get(customLearnsets, k)});
-			});
-			changed = true;
-		}
-		if (window.BattleTeambuilderTable && !BattleTeambuilderTable._fdPatched) {
-			BattleTeambuilderTable._fdPatched = true;
-			var additions = [['Frienddex', '']].concat(customIds.map(function (id) { return ['Frienddex', id]; }));
-			Object.values(BattleTeambuilderTable).forEach(function (tbl) {
-				if (tbl && Array.isArray(tbl.tierSet)) {
-					tbl.tierSet = additions.concat(tbl.tierSet.filter(function (e) {
-						return e.at(0) !== 'Frienddex' && !Reflect.get(customSprites, e.at(1));
-					}));
-				}
-			});
-			changed = true;
+		if (window.BattleTeambuilderTable) {
+			BattleTeambuilderTable.learnsets = BattleTeambuilderTable.learnsets || {};
+			BattleTeambuilderTable.tiers = BattleTeambuilderTable.tiers || {};
+			if (!BattleTeambuilderTable.learnsets.jash) {
+				customIds.forEach(function (id) {
+					Reflect.set(BattleTeambuilderTable.learnsets, id, Reflect.get(customLearnsets, id));
+					Reflect.set(BattleTeambuilderTable.tiers, id, 'Frienddex');
+				});
+				changed = true;
+			}
+			if (Array.isArray(BattleTeambuilderTable.tierSet) && !BattleTeambuilderTable._fdTierPatched) {
+				BattleTeambuilderTable._fdTierPatched = true;
+				var additions = [['Frienddex', '']].concat(customIds.map(function (id) { return ['Frienddex', id]; }));
+				BattleTeambuilderTable.tierSet = additions.concat(BattleTeambuilderTable.tierSet.filter(function (e) {
+					return e.at(0) !== 'Frienddex' && !Reflect.get(customSprites, e.at(1));
+				}));
+				changed = true;
+			}
 		}
 		if (window.Dex) {
 			var patchOneDex = function (d) {
@@ -148,10 +136,21 @@
 						return origIcon(pokemon, facingLeft);
 					};
 				}
+				if (d.getTeambuilderSprite) {
+					var origTb = d.getTeambuilderSprite.bind(d);
+					d.getTeambuilderSprite = function (pokemon) {
+						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
+						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+						if (Reflect.get(customSprites, id)) {
+							return 'background-image:url(sprites/gen5front/' + id + '.png);background-position:center center;background-repeat:no-repeat;background-size:80px 80px;';
+						}
+						return origTb(pokemon);
+					};
+				}
 				if (d.getSpriteData) {
 					var origSprite = d.getSpriteData.bind(d);
 					d.getSpriteData = function (pokemon, isFront, options) {
-						var res = origSprite.call(this, pokemon, isFront, options);
+						var res = origSprite(pokemon, isFront, options);
 						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
 						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 						if (Reflect.get(customSprites, id)) {
