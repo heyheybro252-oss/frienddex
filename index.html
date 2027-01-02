@@ -150,14 +150,13 @@
 	<script src="js/battle.js"></script>
 	<script src="js/battle-choices.js"></script>
 	<script src="js/panel-battle.js"></script>
+	<script>
+		['pokedex.js', 'moves.js', 'items.js', 'abilities.js', 'learnsets.js', 'search-index.js', 'teambuilder-tables.js'].forEach(function (f) {
+			document.write('<scr' + 'ipt src="https://play.pokemonshowdown.com/data/' + f + '"><\/scr' + 'ipt>');
+		});
+	</script>
 
-	<script src="data/pokedex.js" onerror="loadRemoteData(this.src)"></script>
-	<script src="data/moves.js" onerror="loadRemoteData(this.src)"></script>
-	<script src="data/items.js" onerror="loadRemoteData(this.src)"></script>
-	<script src="data/abilities.js" onerror="loadRemoteData(this.src)"></script>
-	<script src="data/search-index.js" onerror="loadRemoteData(this.src)"></script>
-	<script src="data/teambuilder-tables.js" onerror="loadRemoteData(this.src)"></script>
-	<script src="frienddex-client.js"></script>
+		<script src="frienddex-client.js"></script>
 	<script src="js/panel-teamdropdown.js"></script>
 	<script src="js/panel-teambuilder.js?"></script>
 	<script src="js/battle-dex-search.js?"></script>
