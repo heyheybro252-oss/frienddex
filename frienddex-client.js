@@ -1,7 +1,14 @@
 (function () {
 	var customSprites = {
 		shua: 1,
-		jaiden: 1
+		jaiden: 1,
+		ironmaiden: 1,
+		gentry: 1,
+		gentrymega: 1,
+		ironsentry: 1,
+		takelle: 1
+	};
+
 	};
 	var customIds = [
 		'jash', 'jashcursed', 'shua', 'jaiden', 'jaidenmega',
