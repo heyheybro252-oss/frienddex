@@ -67,12 +67,26 @@
 	customLearnsets.gentrymega = customLearnsets.gentry;
 	customLearnsets.takellemega = customLearnsets.takelle;
 	customLearnsets.taymega = customLearnsets.tay;
-	function clearDexCaches() {
+	function syncAllDexes() {
 		if (!window.Dex) return;
-		var list = [Dex].concat(Dex.dexes ? Object.keys(Dex.dexes).map(function (k) { return Dex.dexes[k]; }) : []);
+		var list = [Dex];
+		if (Dex.dexes) {
+			Object.values(Dex.dexes).forEach(function (sub) { list.push(sub); });
+		}
 		for (var i = 0; i < list.length; i++) {
-			var d = list[i];
+			var d = list.at(i);
 			if (!d) continue;
+			if (d.data) {
+				if (d.data.Pokedex) Object.assign(d.data.Pokedex, customDex);
+				if (d.data.Movedex) Object.assign(d.data.Movedex, customMoves);
+				if (d.data.Abilities) Object.assign(d.data.Abilities, customAbilities);
+				if (d.data.Items) Object.assign(d.data.Items, customItems);
+				if (d.data.Learnsets) {
+					Object.keys(customLearnsets).forEach(function (k) {
+						Reflect.set(d.data.Learnsets, k, {learnset: Reflect.get(customLearnsets, k)});
+					});
+				}
+			}
 			if (d.species) {
 				if (d.species.speciesCache) d.species.speciesCache.clear();
 				d.species.allCache = null;
@@ -100,37 +114,19 @@
 			changed = true;
 		}
 		if (window.BattleLearnsets && !BattleLearnsets.jash) {
-			Object.keys(customLearnsets).forEach(function (k) { BattleLearnsets[k] = {learnset: customLearnsets[k]}; });
-			changed = true;
-		}
-				if (window.BattleSearchIndex && window.BattleSearchIndexOffset && BattleSearchIndex.indexOf('jash') === -1) {
-			var idxType = window.BattleSearchIndexType || null;
-			for (var i = 0; i < customIds.length; i++) {
-				var id = customIds[i];
-				BattleSearchIndex.push(id);
-				if (idxType) idxType.push('pokemon');
-				var off = '';
-				for (var c = 0; c < id.length; c++) off += '0';
-				BattleSearchIndexOffset.push(off);
-			}
-			var combined = BattleSearchIndex.map(function (id, idx) {
-				return {id: id, type: idxType ? idxType[idx] : 'pokemon', offset: BattleSearchIndexOffset[idx] || ''};
+			Object.keys(customLearnsets).forEach(function (k) {
+				Reflect.set(BattleLearnsets, k, {learnset: Reflect.get(customLearnsets, k)});
 			});
-			combined.sort(function (a, b) { return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0); });
-			for (var k = 0; k < combined.length; k++) {
-				BattleSearchIndex[k] = combined[k].id;
-				if (idxType) idxType[k] = combined[k].type;
-				BattleSearchIndexOffset[k] = combined[k].offset;
-			}
 			changed = true;
 		}
 		if (window.BattleTeambuilderTable && !BattleTeambuilderTable._fdPatched) {
 			BattleTeambuilderTable._fdPatched = true;
 			var additions = [['Frienddex', '']].concat(customIds.map(function (id) { return ['Frienddex', id]; }));
-			Object.keys(BattleTeambuilderTable).forEach(function (k) {
-				var tbl = BattleTeambuilderTable[k];
+			Object.values(BattleTeambuilderTable).forEach(function (tbl) {
 				if (tbl && Array.isArray(tbl.tierSet)) {
-					tbl.tierSet = additions.concat(tbl.tierSet.filter(function (e) { return e[0] !== 'Frienddex' && !customSprites[e[1]]; }));
+					tbl.tierSet = additions.concat(tbl.tierSet.filter(function (e) {
+						return e.at(0) !== 'Frienddex' && !Reflect.get(customSprites, e.at(1));
+					}));
 				}
 			});
 			changed = true;
@@ -144,7 +140,7 @@
 					d.getPokemonIcon = function (pokemon, facingLeft) {
 						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
 						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-						if (customSprites[id]) {
+						if (Reflect.get(customSprites, id)) {
 							return 'background:transparent url(sprites/gen5front/' + id + '.png) no-repeat center center;background-size:30px 30px;';
 						}
 						return origIcon(pokemon, facingLeft);
@@ -156,7 +152,7 @@
 						var res = origSprite.call(this, pokemon, isFront, options);
 						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
 						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-						if (customSprites[id]) {
+						if (Reflect.get(customSprites, id)) {
 							var isBack = (isFront === false) || (options && options.back);
 							res.url = (isBack ? 'sprites/gen5back/' : 'sprites/gen5front/') + id + '.png';
 						}
@@ -166,7 +162,7 @@
 			};
 			patchOneDex(Dex);
 			if (Dex.dexes) {
-				Object.keys(Dex.dexes).forEach(function (k) { patchOneDex(Dex.dexes[k]); });
+				Object.values(Dex.dexes).forEach(function (sub) { patchOneDex(sub); });
 			}
 			if (Dex.forFormat && !Dex._fdForFormatWrapped) {
 				Dex._fdForFormatWrapped = true;
@@ -174,10 +170,11 @@
 				Dex.forFormat = function (format) {
 					var mod = origForFormat(format);
 					patchOneDex(mod);
+					syncAllDexes();
 					return mod;
 				};
 			}
 		}
-		if (changed) clearDexCaches();
+		if (changed) syncAllDexes();
 	}, 250);
 })();
