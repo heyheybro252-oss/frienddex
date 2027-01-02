@@ -136,26 +136,32 @@
 	customLearnsets.gentrymega = customLearnsets.gentry;
 	customLearnsets.takellemega = customLearnsets.takelle;
 	customLearnsets.taymega = customLearnsets.tay;
+	var done = {dex: false, moves: false, abils: false, items: false, search: false, tb: false, proto: false};
+
 	function applyFrienddexData() {
 		var changed = false;
-		if (window.BattlePokedex && !BattlePokedex.jash) {
+		if (!done.dex && window.BattlePokedex && BattlePokedex.pikachu) {
 			Object.assign(BattlePokedex, customDex);
+			done.dex = true;
 			changed = true;
 		}
-		if (window.BattleMovedex && !BattleMovedex.highc) {
+		if (!done.moves && window.BattleMovedex && BattleMovedex.tackle) {
 			Object.assign(BattleMovedex, customMoves);
+			done.moves = true;
 			changed = true;
 		}
-		if (window.BattleAbilities && !BattleAbilities.vindictive) {
+		if (!done.abils && window.BattleAbilities && BattleAbilities.intimidate) {
 			Object.assign(BattleAbilities, customAbilities);
+			done.abils = true;
 			changed = true;
 		}
-		if (window.BattleItems && !BattleItems.jaidenite) {
+		if (!done.items && window.BattleItems && BattleItems.leftovers) {
 			Object.assign(BattleItems, customItems);
+			done.items = true;
 			changed = true;
 		}
-		if (window.BattleSearchIndex && Array.isArray(BattleSearchIndex) && BattleSearchIndex.length > 0 && !BattleSearchIndex._fdIndexed) {
-			BattleSearchIndex._fdIndexed = true;
+		if (!done.search && window.BattleSearchIndex && Array.isArray(BattleSearchIndex) && BattleSearchIndex.length > 100) {
+			done.search = true;
 			customIds.forEach(function (id) { BattleSearchIndex.push([id, 'pokemon']); });
 			Object.keys(customMoves).forEach(function (id) { BattleSearchIndex.push([id, 'move']); });
 			Object.keys(customAbilities).forEach(function (id) { BattleSearchIndex.push([id, 'ability']); });
@@ -167,7 +173,8 @@
 			});
 			changed = true;
 		}
-		if (window.BattleTeambuilderTable && BattleTeambuilderTable.learnsets && Object.keys(BattleTeambuilderTable.learnsets).length > 0 && !BattleTeambuilderTable.learnsets.jash) {
+		if (!done.tb && window.BattleTeambuilderTable && BattleTeambuilderTable.learnsets && BattleTeambuilderTable.learnsets.pikachu) {
+			done.tb = true;
 			BattleTeambuilderTable.tiers = BattleTeambuilderTable.tiers || {};
 			customIds.forEach(function (id) {
 				Reflect.set(BattleTeambuilderTable.learnsets, id, Reflect.get(customLearnsets, id));
@@ -181,69 +188,40 @@
 			}
 			changed = true;
 		}
-		if (window.Dex) {
-			var patchOneDex = function (d) {
-				if (!d || d._fdInstancePatched) return;
-				d._fdInstancePatched = true;
-				if (d.getPokemonIcon) {
-					var origIcon = d.getPokemonIcon.bind(d);
-					d.getPokemonIcon = function (pokemon, facingLeft) {
-						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
-						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-						if (Reflect.get(customSprites, id)) {
-							return 'background:transparent url(sprites/gen5front/' + id + '.png) no-repeat center center;background-size:30px 30px;';
-						}
-						return origIcon(pokemon, facingLeft);
-					};
-				}
-				if (d.getTeambuilderSprite) {
-					var origTb = d.getTeambuilderSprite.bind(d);
-					d.getTeambuilderSprite = function (pokemon) {
-						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
-						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-						if (Reflect.get(customSprites, id)) {
-							return 'background-image:url(sprites/gen5front/' + id + '.png);background-position:center center;background-repeat:no-repeat;background-size:56px 56px;';
-						}
-						return origTb(pokemon);
-					};
-				}
-				if (d.getSpriteData) {
-					var origSprite = d.getSpriteData.bind(d);
-					d.getSpriteData = function (pokemon, isFront, options) {
-						var res = origSprite(pokemon, isFront, options);
-						var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
-						var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-						if (Reflect.get(customSprites, id)) {
-							var isBack = (isFront === false) || (options && options.back);
-							res.url = (isBack ? 'sprites/gen5back/' : 'sprites/gen5front/') + id + '.png';
-						}
-						return res;
-					};
-				}
-			};
-			patchOneDex(Dex);
-			if (Dex.dexes) {
-				Object.values(Dex.dexes).forEach(function (sub) { patchOneDex(sub); });
-			}
-			if (Dex.forFormat && !Dex._fdForFormatWrapped) {
-				Dex._fdForFormatWrapped = true;
-				var origForFormat = Dex.forFormat.bind(Dex);
-				Dex.forFormat = function (format) {
-					applyFrienddexData();
-					var mod = origForFormat(format);
-					patchOneDex(mod);
-					return mod;
+		if (!done.proto && window.Dex) {
+			var proto = Object.getPrototypeOf(Dex);
+			if (proto && proto.getPokemonIcon) {
+				done.proto = true;
+				var origIcon = proto.getPokemonIcon;
+				proto.getPokemonIcon = function (pokemon, facingLeft) {
+					var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
+					var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+					if (Reflect.get(customSprites, id)) {
+						return 'background:transparent url(sprites/gen5front/' + id + '.png) no-repeat center center;background-size:30px 30px;';
+					}
+					return origIcon.call(this, pokemon, facingLeft);
 				};
-			}
-			if (Dex.forGen && !Dex._fdForGenWrapped) {
-				Dex._fdForGenWrapped = true;
-				var origForGen = Dex.forGen.bind(Dex);
-				Dex.forGen = function (gen) {
-					applyFrienddexData();
-					var mod = origForGen(gen);
-					patchOneDex(mod);
-					return mod;
+				var origTb = proto.getTeambuilderSprite;
+				proto.getTeambuilderSprite = function (pokemon) {
+					var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
+					var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+					if (Reflect.get(customSprites, id)) {
+						return 'background-image:url(sprites/gen5front/' + id + '.png);background-position:center center;background-repeat:no-repeat;background-size:56px 56px;';
+					}
+					return origTb.call(this, pokemon);
 				};
+				var origSprite = proto.getSpriteData;
+				proto.getSpriteData = function (pokemon, isFront, options) {
+					var res = origSprite.call(this, pokemon, isFront, options);
+					var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
+					var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+					if (Reflect.get(customSprites, id)) {
+						var isBack = (isFront === false) || (options && options.back);
+						res.url = (isBack ? 'sprites/gen5back/' : 'sprites/gen5front/') + id + '.png';
+					}
+					return res;
+				};
+				changed = true;
 			}
 		}
 		if (changed && window.Dex) {
@@ -257,13 +235,13 @@
 					if (d.species.learnsetCache) d.species.learnsetCache.clear();
 					d.species.allCache = null;
 				}
-				if (d.search) d.search = null;
 			}
+		}
+		if (done.dex && done.moves && done.abils && done.items && done.search && done.tb && done.proto) {
+			clearInterval(timer);
 		}
 	}
 
+	var timer = setInterval(applyFrienddexData, 100);
 	applyFrienddexData();
-	document.addEventListener('DOMContentLoaded', applyFrienddexData);
-	window.addEventListener('load', applyFrienddexData);
-	setInterval(applyFrienddexData, 50);
 })();
