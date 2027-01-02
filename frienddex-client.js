@@ -136,25 +136,7 @@
 	customLearnsets.gentrymega = customLearnsets.gentry;
 	customLearnsets.takellemega = customLearnsets.takelle;
 	customLearnsets.taymega = customLearnsets.tay;
-	function syncAllDexes() {
-		if (!window.Dex) return;
-		var list = [Dex];
-		if (Dex.dexes) {
-			Object.values(Dex.dexes).forEach(function (sub) { list.push(sub); });
-		}
-		for (var i = 0; i < list.length; i++) {
-			var d = list.at(i);
-			if (!d) continue;
-			if (d.species) {
-				if (d.species.speciesCache) d.species.speciesCache.clear();
-				if (d.species.learnsetCache) d.species.learnsetCache.clear();
-				d.species.allCache = null;
-			}
-			if (d.search) d.search = null;
-		}
-	}
-
-	setInterval(function () {
+	function applyFrienddexData() {
 		var changed = false;
 		if (window.BattlePokedex && !BattlePokedex.jash) {
 			Object.assign(BattlePokedex, customDex);
@@ -172,7 +154,7 @@
 			Object.assign(BattleItems, customItems);
 			changed = true;
 		}
-		if (window.BattleSearchIndex && Array.isArray(BattleSearchIndex) && !BattleSearchIndex._fdIndexed) {
+		if (window.BattleSearchIndex && Array.isArray(BattleSearchIndex) && BattleSearchIndex.length > 0 && !BattleSearchIndex._fdIndexed) {
 			BattleSearchIndex._fdIndexed = true;
 			customIds.forEach(function (id) { BattleSearchIndex.push([id, 'pokemon']); });
 			Object.keys(customMoves).forEach(function (id) { BattleSearchIndex.push([id, 'move']); });
@@ -185,7 +167,7 @@
 			});
 			changed = true;
 		}
-		if (window.BattleTeambuilderTable && BattleTeambuilderTable.learnsets && !BattleTeambuilderTable.learnsets.jash) {
+		if (window.BattleTeambuilderTable && BattleTeambuilderTable.learnsets && Object.keys(BattleTeambuilderTable.learnsets).length > 0 && !BattleTeambuilderTable.learnsets.jash) {
 			BattleTeambuilderTable.tiers = BattleTeambuilderTable.tiers || {};
 			customIds.forEach(function (id) {
 				Reflect.set(BattleTeambuilderTable.learnsets, id, Reflect.get(customLearnsets, id));
@@ -194,7 +176,7 @@
 			if (Array.isArray(BattleTeambuilderTable.tierSet)) {
 				var additions = [['Frienddex', '']].concat(customIds.map(function (id) { return ['Frienddex', id]; }));
 				BattleTeambuilderTable.tierSet = additions.concat(BattleTeambuilderTable.tierSet.filter(function (e) {
-					return e.at(0) !== 'Frienddex' && !Reflect.get(customSprites, e.at(1));
+					return e.at(0) !== 'Frienddex' && customIds.indexOf(e.at(1)) === -1;
 				}));
 			}
 			changed = true;
@@ -247,13 +229,41 @@
 				Dex._fdForFormatWrapped = true;
 				var origForFormat = Dex.forFormat.bind(Dex);
 				Dex.forFormat = function (format) {
+					applyFrienddexData();
 					var mod = origForFormat(format);
 					patchOneDex(mod);
-					syncAllDexes();
+					return mod;
+				};
+			}
+			if (Dex.forGen && !Dex._fdForGenWrapped) {
+				Dex._fdForGenWrapped = true;
+				var origForGen = Dex.forGen.bind(Dex);
+				Dex.forGen = function (gen) {
+					applyFrienddexData();
+					var mod = origForGen(gen);
+					patchOneDex(mod);
 					return mod;
 				};
 			}
 		}
-		if (changed) syncAllDexes();
-	}, 250);
+		if (changed && window.Dex) {
+			var list = [Dex];
+			if (Dex.dexes) Object.values(Dex.dexes).forEach(function (sub) { list.push(sub); });
+			for (var i = 0; i < list.length; i++) {
+				var d = list.at(i);
+				if (!d) continue;
+				if (d.species) {
+					if (d.species.speciesCache) d.species.speciesCache.clear();
+					if (d.species.learnsetCache) d.species.learnsetCache.clear();
+					d.species.allCache = null;
+				}
+				if (d.search) d.search = null;
+			}
+		}
+	}
+
+	applyFrienddexData();
+	document.addEventListener('DOMContentLoaded', applyFrienddexData);
+	window.addEventListener('load', applyFrienddexData);
+	setInterval(applyFrienddexData, 50);
 })();
