@@ -67,7 +67,7 @@
 	customLearnsets.gentrymega = customLearnsets.gentry;
 	customLearnsets.takellemega = customLearnsets.takelle;
 	customLearnsets.taymega = customLearnsets.tay;
-	function syncAllDexes() {
+		function syncAllDexes() {
 		if (!window.Dex) return;
 		var list = [Dex];
 		if (Dex.dexes) {
@@ -76,7 +76,9 @@
 		for (var i = 0; i < list.length; i++) {
 			var d = list.at(i);
 			if (!d) continue;
+			if (!d.data && d.loadData) d.loadData();
 			if (d.data) {
+
 				if (d.data.Pokedex) Object.assign(d.data.Pokedex, customDex);
 				if (d.data.Movedex) Object.assign(d.data.Movedex, customMoves);
 				if (d.data.Abilities) Object.assign(d.data.Abilities, customAbilities);
