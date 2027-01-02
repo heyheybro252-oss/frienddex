@@ -1,26 +1,25 @@
-(function () {
-	var customSprites = {
-		jash: 1, jashcursed: 1, shua: 1, jaiden: 1, jaidenmega: 1,
-		ironmaiden: 1, gentry: 1, gentrymega: 1, ironsentry: 1,
-		takelle: 1, takellemega: 1, tay: 1, taymega: 1
-	};
-	var customIds = Object.keys(customSprites);
-
-	var customDex = {
-		jash: {num: 9001, name: "Jash", baseForme: "Warlock", types: ["Psychic", "Dark"], baseStats: {hp: 80, atk: 92, def: 75, spa: 115, spd: 100, spe: 102}, abilities: {0: "Healer", 1: "Liquid Voice", H: "Mind's Eye"}, heightm: 1.7, weightkg: 77, color: "Purple", eggGroups: ["Human-Like"], otherFormes: ["Jash-Cursed"], formeOrder: ["Jash", "Jash-Cursed"], tier: "Frienddex"},
-		jashcursed: {num: 9001, name: "Jash-Cursed", baseSpecies: "Jash", forme: "Cursed", types: ["Psychic", "Dark"], baseStats: {hp: 105, atk: 119, def: 100, spa: 123, spd: 108, spe: 117}, abilities: {0: "Vindictive"}, heightm: 1.8, weightkg: 77, color: "Black", eggGroups: ["Human-Like"], battleOnly: "Jash", tier: "Frienddex"},
-		shua: {num: 9002, name: "Shua", types: ["Water", "Psychic"], baseStats: {hp: 55, atk: 119, def: 70, spa: 119, spd: 30, spe: 90}, abilities: {0: "Protosynthesis", H: "Sleep Paralysis"}, heightm: 1.6, weightkg: 48, color: "Blue", eggGroups: ["Undiscovered"], tags: ["Paradox"], tier: "Frienddex"},
-		jaiden: {num: 9003, name: "Jaiden", types: ["Normal", "Ground"], baseStats: {hp: 72, atk: 80, def: 79, spa: 90, spd: 99, spe: 55}, abilities: {0: "Cheek Pouch", 1: "Filter", H: "Instigator"}, heightm: 1.8, weightkg: 95, color: "Brown", eggGroups: ["Field"], otherFormes: ["Jaiden-Mega"], formeOrder: ["Jaiden", "Jaiden-Mega"], tier: "Frienddex"},
-		jaidenmega: {num: 9003, name: "Jaiden-Mega", baseSpecies: "Jaiden", forme: "Mega", types: ["Ground", "Flying"], baseStats: {hp: 72, atk: 100, def: 100, spa: 121, spd: 109, spe: 73}, abilities: {0: "Mediator"}, heightm: 2.0, weightkg: 90, color: "Brown", eggGroups: ["Field"], requiredItem: "Jaidenite", tier: "Frienddex"},
-		ironmaiden: {num: 9004, name: "Iron Maiden", types: ["Normal", "Steel"], baseStats: {hp: 120, atk: 80, def: 100, spa: 80, spd: 100, spe: 30}, abilities: {0: "Quark Drive", H: "Redirector"}, heightm: 2.1, weightkg: 240, color: "Gray", eggGroups: ["Undiscovered"], tags: ["Paradox"], tier: "Frienddex"},
-		gentry: {num: 9005, name: "Gentry", types: ["Fairy", "Normal"], baseStats: {hp: 75, atk: 73, def: 86, spa: 95, spd: 80, spe: 75}, abilities: {0: "Super Luck", 1: "Klutz"}, heightm: 1.6, weightkg: 70, color: "Pink", eggGroups: ["Fairy"], otherFormes: ["Gentry-Mega"], formeOrder: ["Gentry", "Gentry-Mega"], tier: "Frienddex"},
-		gentrymega: {num: 9005, name: "Gentry-Mega", baseSpecies: "Gentry", forme: "Mega", types: ["Fairy", "Rock"], baseStats: {hp: 75, atk: 100, def: 100, spa: 100, spd: 85, spe: 111}, abilities: {0: "Precise"}, heightm: 1.8, weightkg: 90, color: "Pink", eggGroups: ["Fairy"], requiredItem: "Gentryite", tier: "Frienddex"},
-		ironsentry: {num: 9006, name: "Iron Sentry", types: ["Steel", "Fairy"], baseStats: {hp: 90, atk: 45, def: 100, spa: 105, spd: 60, spe: 80}, abilities: {0: "Quark Drive", H: "Art Fuel"}, heightm: 1.7, weightkg: 145, color: "White", eggGroups: ["Undiscovered"], tags: ["Paradox"], tier: "Frienddex"},
-		takelle: {num: 9007, name: "Takelle", types: ["Dark", "Normal"], baseStats: {hp: 55, atk: 75, def: 60, spa: 102, spd: 85, spe: 100}, abilities: {0: "Wonder Skin", 1: "Inner Focus", H: "Secretive"}, heightm: 1.7, weightkg: 65, color: "Black", eggGroups: ["Human-Like"], otherFormes: ["Takelle-Mega"], formeOrder: ["Takelle", "Takelle-Mega"], tier: "Frienddex"},
-		takellemega: {num: 9007, name: "Takelle-Mega", baseSpecies: "Takelle", forme: "Mega", types: ["Dark", "Ghost"], baseStats: {hp: 55, atk: 95, def: 70, spa: 152, spd: 85, spe: 120}, abilities: {0: "Prime"}, heightm: 1.8, weightkg: 52, color: "Purple", eggGroups: ["Human-Like"], requiredItem: "Takellite", tier: "Frienddex"},
-		tay: {num: 9008, name: "Tay", types: ["Dark", "Electric"], baseStats: {hp: 89, atk: 88, def: 100, spa: 80, spd: 48, spe: 77}, abilities: {0: "Punk Rock", 1: "Competitive", H: "Defeatist"}, heightm: 1.7, weightkg: 73, color: "Yellow", eggGroups: ["Human-Like"], otherFormes: ["Tay-Mega"], formeOrder: ["Tay", "Tay-Mega"], tier: "Frienddex"},
-		taymega: {num: 9008, name: "Tay-Mega", baseSpecies: "Tay", forme: "Mega", types: ["Dark", "Fairy"], baseStats: {hp: 89, atk: 129, def: 110, spa: 100, spd: 54, spe: 81}, abilities: {0: "Bad-Mouthed"}, heightm: 1.8, weightkg: 73, color: "Pink", eggGroups: ["Human-Like"], requiredItem: "Tayveonite", tier: "Frienddex"}
-	};
+		if (window.BattleTeambuilderTable) {
+			window.BattleLearnsets = window.BattleLearnsets || {};
+			BattleTeambuilderTable.learnsets = BattleTeambuilderTable.learnsets || {};
+			BattleTeambuilderTable.tiers = BattleTeambuilderTable.tiers || {};
+			if (!BattleTeambuilderTable.learnsets.jash || !BattleLearnsets.jash) {
+				customIds.forEach(function (id) {
+					var lsObj = Reflect.get(customLearnsets, id);
+					Reflect.set(BattleTeambuilderTable.learnsets, id, lsObj);
+					Reflect.set(BattleLearnsets, id, {learnset: lsObj});
+					Reflect.set(BattleTeambuilderTable.tiers, id, 'Frienddex');
+				});
+				changed = true;
+			}
+			if (Array.isArray(BattleTeambuilderTable.tierSet) && !BattleTeambuilderTable._fdTierPatched) {
+				BattleTeambuilderTable._fdTierPatched = true;
+				var additions = [['Frienddex', '']].concat(customIds.map(function (id) { return ['Frienddex', id]; }));
+				BattleTeambuilderTable.tierSet = additions.concat(BattleTeambuilderTable.tierSet.filter(function (e) {
+					return e.at(0) !== 'Frienddex' && !Reflect.get(customSprites, e.at(1));
+				}));
+				changed = true;
+			}
+		}
 	var customMoves = {
 		highc: {num: 9001, name: "High C", type: "Normal", category: "Special", basePower: 100, accuracy: 100, pp: 18, target: "allAdjacentFoes", flags: {protect: 1, mirror: 1, sound: 1, bypasssub: 1}, shortDesc: "Hits adjacent foes. Sets Aqua Ring on allies if Liquid Voice is active."},
 		powernap: {num: 9002, name: "Power Nap", type: "Normal", category: "Status", basePower: 0, accuracy: true, pp: 10, target: "self", flags: {snatch: 1, heal: 1}, shortDesc: "Heals to full HP and sleeps for 2 turns; boosts Attack if full 2 turns are completed."},
@@ -103,11 +102,14 @@
 			changed = true;
 		}
 		if (window.BattleTeambuilderTable) {
+			window.BattleLearnsets = window.BattleLearnsets || {};
 			BattleTeambuilderTable.learnsets = BattleTeambuilderTable.learnsets || {};
 			BattleTeambuilderTable.tiers = BattleTeambuilderTable.tiers || {};
-			if (!BattleTeambuilderTable.learnsets.jash) {
+			if (!BattleTeambuilderTable.learnsets.jash || !BattleLearnsets.jash) {
 				customIds.forEach(function (id) {
-					Reflect.set(BattleTeambuilderTable.learnsets, id, Reflect.get(customLearnsets, id));
+					var lsObj = Reflect.get(customLearnsets, id);
+					Reflect.set(BattleTeambuilderTable.learnsets, id, lsObj);
+					Reflect.set(BattleLearnsets, id, {learnset: lsObj});
 					Reflect.set(BattleTeambuilderTable.tiers, id, 'Frienddex');
 				});
 				changed = true;
