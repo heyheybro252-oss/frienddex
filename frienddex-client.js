@@ -1,10 +1,13 @@
 (function () {
 	var customSprites = {
-		jash: 1, jashcursed: 1, shua: 1, jaiden: 1, jaidenmega: 1,
-		ironmaiden: 1, gentry: 1, gentrymega: 1, ironsentry: 1,
-		takelle: 1, takellemega: 1, tay: 1, taymega: 1
+		shua: 1,
+		jaiden: 1
 	};
-	var customIds = Object.keys(customSprites);
+	var customIds = [
+		'jash', 'jashcursed', 'shua', 'jaiden', 'jaidenmega',
+		'ironmaiden', 'gentry', 'gentrymega', 'ironsentry',
+		'takelle', 'takellemega', 'tay', 'taymega'
+	];
 
 	var customDex = {
 		jash: {num: 9001, name: "Jash", baseForme: "Warlock", types: ["Psychic", "Dark"], baseStats: {hp: 80, atk: 92, def: 75, spa: 115, spd: 100, spe: 102}, abilities: {0: "Healer", 1: "Liquid Voice", H: "Mind's Eye"}, heightm: 1.7, weightkg: 77, color: "Purple", eggGroups: ["Human-Like"], otherFormes: ["Jash-Cursed"], formeOrder: ["Jash", "Jash-Cursed"], tier: "Frienddex"},
@@ -192,12 +195,13 @@
 			var proto = Object.getPrototypeOf(Dex);
 			if (proto && proto.getPokemonIcon) {
 				done.proto = true;
+				var spriteCache = {};
 				var origIcon = proto.getPokemonIcon;
 				proto.getPokemonIcon = function (pokemon, facingLeft) {
 					var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
 					var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 					if (Reflect.get(customSprites, id)) {
-						return 'background:transparent url(sprites/gen5front/' + id + '.png) no-repeat center center;background-size:30px 30px;';
+						return 'background:transparent url(sprites/gen5front/' + id + '.png) no-repeat center center;background-size:24px 24px;image-rendering:pixelated;';
 					}
 					return origIcon.call(this, pokemon, facingLeft);
 				};
@@ -206,20 +210,27 @@
 					var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.species || pokemon.name));
 					var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 					if (Reflect.get(customSprites, id)) {
-						return 'background-image:url(sprites/gen5front/' + id + '.png);background-position:center center;background-repeat:no-repeat;background-size:56px 56px;';
+						return 'background-image:url(sprites/gen5front/' + id + '.png);background-position:center center;background-repeat:no-repeat;background-size:56px 56px;image-rendering:pixelated;';
 					}
 					return origTb.call(this, pokemon);
 				};
 				var origSprite = proto.getSpriteData;
 				proto.getSpriteData = function (pokemon, isFront, options) {
-					var res = origSprite.call(this, pokemon, isFront, options);
 					var raw = typeof pokemon === 'string' ? pokemon : (pokemon && (pokemon.speciesid || pokemon.name));
 					var id = typeof toID === 'function' ? toID(raw) : String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 					if (Reflect.get(customSprites, id)) {
 						var isBack = (isFront === false) || (options && options.back);
-						res.url = (isBack ? 'sprites/gen5back/' : 'sprites/gen5front/') + id + '.png';
+						var key = id + (isBack ? '_b' : '_f');
+						if (!Reflect.get(spriteCache, key)) {
+							var base = origSprite.call(this, pokemon, isFront, options);
+							base.url = (isBack ? 'sprites/gen5back/' : 'sprites/gen5front/') + id + '.png';
+							base.w = 96;
+							base.h = 96;
+							Reflect.set(spriteCache, key, base);
+						}
+						return Reflect.get(spriteCache, key);
 					}
-					return res;
+					return origSprite.call(this, pokemon, isFront, options);
 				};
 				changed = true;
 			}
